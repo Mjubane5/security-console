@@ -19,6 +19,13 @@
             <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
         </div>
         <button class="btn btn-info w-100">Sign in</button>
+        {% if demo_login %}
+        <div class="text-center text-body-secondary small my-3">or</div>
+        <button class="btn btn-outline-warning w-100" formaction="/login/demo" formnovalidate>
+            <i class="bi bi-play-circle"></i> Try the live demo
+        </button>
+        <p class="text-body-secondary small mt-2 mb-0 text-center">No sign-up. Simulated network, real monitoring engine.</p>
+        {% endif %}
     </form>
 </div>
 {% endblock %}

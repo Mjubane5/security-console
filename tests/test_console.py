@@ -141,5 +141,60 @@ class ObservabilityTests(ConsoleTestCase):
         self.assertEqual(r.status_code, 200)
 
 
+class PublicDemoTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.config = Config(
+            admin_password=PASSWORD, secret_key="test", data_dir=os.path.join(self.tmp, "data"),
+            scan_demo=True, scan_interval_minutes=0, log_level="ERROR",
+            demo_login=True, fim_demo=True, trust_proxy=True,
+        )
+        self.app = create_app(self.config, start_services=False)
+        self.ctx = self.app.extensions["console"]
+        self.client = self.app.test_client()
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def csrf(self, path="/login"):
+        html = self.client.get(path).get_data(as_text=True)
+        return re.search(r'name="csrf-token" content="([^"]+)"', html).group(1)
+
+    def demo_login(self):
+        self.assertIn(b"Try the live demo", self.client.get("/login").data)
+        r = self.client.post("/login/demo", data={"csrf_token": self.csrf()})
+        self.assertEqual(r.status_code, 302)
+        return self.csrf("/integrity")
+
+    def test_demo_folder_is_watched(self):
+        self.assertEqual(self.ctx["integrity"].summary()["files_tracked"], 4)
+
+    def test_viewer_can_simulate_and_restore_but_not_rebaseline(self):
+        token = self.demo_login()
+        h = {"X-CSRF-Token": token}
+        r = self.client.post("/api/integrity/simulate", headers=h)
+        self.assertEqual(r.status_code, 200)
+        self.assertGreaterEqual(r.get_json()["changes"], 1)
+        self.assertGreater(self.client.get("/api/overview").get_json()["integrity"]["unacknowledged"], 0)
+        self.assertEqual(self.client.post("/api/integrity/rebaseline", headers=h).status_code, 403)
+        self.assertEqual(self.client.post("/api/integrity/restore-demo", headers=h).status_code, 200)
+        self.assertEqual(self.client.get("/api/overview").get_json()["integrity"]["unacknowledged"], 0)
+        self.assertEqual(self.ctx["integrity"].check(), 0)
+
+    def test_lockout_is_per_client_behind_proxy(self):
+        for _ in range(5):
+            self.client.post("/login", data={"username": "admin", "password": "nope", "csrf_token": self.csrf()},
+                             headers={"X-Forwarded-For": "203.0.113.9"})
+        r = self.client.post("/login", data={"username": "admin", "password": PASSWORD, "csrf_token": self.csrf()},
+                             headers={"X-Forwarded-For": "198.51.100.7"})
+        self.assertEqual(r.status_code, 302)  # a different visitor is not locked out
+
+    def test_demo_endpoints_disabled_outside_demo(self):
+        cfg = Config(admin_password=PASSWORD, secret_key="t", data_dir=os.path.join(self.tmp, "d2"),
+                     fim_targets=[self.tmp], log_level="ERROR")
+        client = create_app(cfg, start_services=False).test_client()
+        self.assertEqual(client.post("/login/demo").status_code, 404)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5,7 +5,13 @@
     <h1 class="h3 mb-0 me-auto"><i class="bi bi-file-earmark-lock"></i> File Integrity <small class="text-body-secondary fs-6">SentinelHash</small></h1>
     <button class="btn btn-outline-info" id="checkNow"><i class="bi bi-arrow-repeat"></i> Check now</button>
     <button class="btn btn-outline-secondary" data-ack="integrity"><i class="bi bi-check2-all"></i> Acknowledge</button>
+    {% if fim_demo %}
+    <button class="btn btn-danger" id="simulate"><i class="bi bi-bug"></i> Simulate tampering</button>
+    <button class="btn btn-outline-success" id="restoreDemo"><i class="bi bi-arrow-counterclockwise"></i> Restore demo files</button>
+    {% endif %}
+    {% if session.role == 'admin' %}
     <button class="btn btn-outline-warning" id="rebaseline"><i class="bi bi-shield-check"></i> Accept current state</button>
+    {% endif %}
 </div>
 
 <div class="row g-3 mb-4">

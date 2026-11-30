@@ -262,7 +262,17 @@ if (PAGE === "integrity") {
         toast("Integrity check complete", r.changes ? `${r.changes} change(s) found` : "No changes");
         refresh(0);
     };
-    $("rebaseline").onclick = async () => {
+    if ($("simulate")) $("simulate").onclick = async () => {
+        const r = await api("/api/integrity/simulate", "POST");
+        toast("Simulated attack", `${r.action}: ${r.path.split(/[\\/]/).pop()}`, "warning");
+        refresh(0);
+    };
+    if ($("restoreDemo")) $("restoreDemo").onclick = async () => {
+        await api("/api/integrity/restore-demo", "POST");
+        toast("Demo restored", "Sample files reset and trusted again");
+        refresh(0);
+    };
+    if ($("rebaseline")) $("rebaseline").onclick = async () => {
         if (!confirm("Trust every watched file exactly as it is now? Open integrity alerts will be acknowledged.")) return;
         await api("/api/integrity/rebaseline", "POST");
         toast("Baseline updated", "Current file state accepted as trusted");

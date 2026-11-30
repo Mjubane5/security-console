@@ -31,6 +31,13 @@
         </div>
     </div>
 </nav>
+{% if session.role == 'viewer' %}
+<div class="alert alert-warning rounded-0 border-0 border-bottom mb-0 py-2 small text-center">
+    <i class="bi bi-info-circle"></i> <strong>Live demo.</strong> Network devices are simulated, and file monitoring watches a sample server-config folder.
+    Try <a href="/integrity" class="alert-link">Simulate tampering</a> or <a href="/network" class="alert-link">Scan now</a> and watch the alerts arrive.
+    &middot; <a href="https://github.com/Mjubane5/security-console" class="alert-link">Source on GitHub</a>
+</div>
+{% endif %}
 {% endif %}
 <main class="container-fluid py-4 px-md-4">
     {% block content %}{% endblock %}

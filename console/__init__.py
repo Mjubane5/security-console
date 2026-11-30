@@ -36,6 +36,12 @@ def create_app(config: Optional[Config] = None, start_services: bool = True) -> 
     from .services import IntegrityService, NetworkService, Recorder  # needs vendor paths
 
     app = Flask(__name__)
+    if config.trust_proxy:
+        # Behind Render/nginx every request comes from the proxy; use the
+        # X-Forwarded-* headers so login lockout and logs see the real client.
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
     app.config.update(
         SECRET_KEY=config.secret_key,
         SESSION_COOKIE_HTTPONLY=True,
@@ -68,7 +74,8 @@ def create_app(config: Optional[Config] = None, start_services: bool = True) -> 
             session["csrf"] = secrets.token_urlsafe(32)
         return session["csrf"]
 
-    app.jinja_env.globals.update(csrf_token=csrf_token, version=__version__)
+    app.jinja_env.globals.update(csrf_token=csrf_token, version=__version__,
+                                 demo_login=config.demo_login, fim_demo=config.fim_demo)
 
     def check_csrf() -> None:
         sent = request.headers.get("X-CSRF-Token") or request.form.get("csrf_token", "")
@@ -84,6 +91,14 @@ def create_app(config: Optional[Config] = None, start_services: bool = True) -> 
                 return redirect(url_for("login", next=request.path))
             if request.method == "POST":
                 check_csrf()
+            return view(*args, **kwargs)
+        return wrapper
+
+    def admin_required(view):
+        @wraps(view)
+        def wrapper(*args, **kwargs):
+            if session.get("role") != "admin":
+                return jsonify(error="the demo account can't do this; sign in as admin"), 403
             return view(*args, **kwargs)
         return wrapper
 
@@ -131,6 +146,7 @@ def create_app(config: Optional[Config] = None, start_services: bool = True) -> 
                     session.clear()
                     session.permanent = True
                     session["user"] = user
+                    session["role"] = "admin"
                     recorder.record("system", "LOGIN", "info", f"{user} signed in", {"ip": ip})
                     target = request.args.get("next", "/")
                     return redirect(target if target.startswith("/") and not target.startswith("//") else "/")
@@ -142,6 +158,17 @@ def create_app(config: Optional[Config] = None, start_services: bool = True) -> 
                                 f"Failed sign-in for '{user[:40]}'", {"ip": ip, "locked": bool(lock)})
                 error = "Invalid username or password."
         return render_template("login.html", error=error), (401 if error else 200)
+
+    @app.route("/login/demo", methods=["POST"])
+    def login_demo():
+        if not config.demo_login:
+            abort(404)
+        check_csrf()
+        session.clear()
+        session.permanent = True
+        session["user"] = "demo"
+        session["role"] = "viewer"
+        return redirect("/")
 
     @app.route("/logout", methods=["POST"])
     def logout():
@@ -226,8 +253,24 @@ def create_app(config: Optional[Config] = None, start_services: bool = True) -> 
 
     @app.route("/api/integrity/rebaseline", methods=["POST"])
     @login_required
+    @admin_required
     def api_rebaseline():
         integrity.rebaseline()
+        return jsonify(integrity.summary())
+
+    @app.route("/api/integrity/simulate", methods=["POST"])
+    @login_required
+    def api_simulate():
+        if not config.fim_demo:
+            abort(404)
+        return jsonify(integrity.simulate_tamper())
+
+    @app.route("/api/integrity/restore-demo", methods=["POST"])
+    @login_required
+    def api_restore_demo():
+        if not config.fim_demo:
+            abort(404)
+        integrity.restore_demo()
         return jsonify(integrity.summary())
 
     @app.route("/api/network")

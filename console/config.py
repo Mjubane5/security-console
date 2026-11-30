@@ -57,6 +57,15 @@ class Config:
     scan_timeout: float = 2.0
     scan_demo: bool = False
 
+    # Public-demo options (see render.yaml)
+    demo_login: bool = False      # show a "Try the demo" button (viewer role)
+    fim_demo: bool = False        # watch a generated demo folder + allow simulated tampering
+    trust_proxy: bool = False     # behind a reverse proxy (Render, nginx): use X-Forwarded-For
+
+    @property
+    def demo_dir(self) -> str:
+        return os.path.join(self.data_dir, "demo-watched")
+
     @property
     def db_path(self) -> str:
         return os.path.join(self.data_dir, "console.db")
@@ -83,8 +92,27 @@ class Config:
             scan_resolve=_bool("SCAN_RESOLVE", True),
             scan_timeout=float(os.environ.get("SCAN_TIMEOUT", "2")),
             scan_demo=_bool("SCAN_DEMO"),
+            demo_login=_bool("CONSOLE_DEMO_LOGIN"),
+            fim_demo=_bool("FIM_DEMO"),
+            trust_proxy=_bool("CONSOLE_TRUST_PROXY"),
         )
         return cfg
+
+    def prepare_demo_files(self) -> None:
+        """Create a small fake 'server config' folder for the public demo to watch."""
+        os.makedirs(self.demo_dir, exist_ok=True)
+        samples = {
+            "nginx.conf": "server {\n    listen 443 ssl;\n    server_name demo.example;\n    root /var/www/html;\n}\n",
+            "sshd_config": "PermitRootLogin no\nPasswordAuthentication no\nPubkeyAuthentication yes\n",
+            "crontab": "0 3 * * * /usr/local/bin/backup.sh\n",
+            "index.html": "<h1>It works!</h1>\n",
+        }
+        for name, content in samples.items():
+            path = os.path.join(self.demo_dir, name)
+            if not os.path.exists(path):
+                with open(path, "w", encoding="utf-8") as handle:
+                    handle.write(content)
+        self.fim_targets = [self.demo_dir]
 
     def validate(self) -> List[str]:
         """Return a list of warnings; raise for settings the app cannot run without."""
@@ -98,4 +126,6 @@ class Config:
             warnings.append("CONSOLE_SECRET_KEY not set; sessions will reset on every restart.")
         if self.fim_interval <= 0:
             raise RuntimeError("FIM_INTERVAL must be greater than 0")
+        if self.fim_demo:
+            self.prepare_demo_files()
         return warnings

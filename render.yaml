@@ -1,0 +1,42 @@
+# Render Blueprint: public demo of the Security Console.
+# Deploy: https://render.com/deploy?repo=https://github.com/Mjubane5/security-console
+#
+# A cloud server can't see a home LAN, so network scans are simulated
+# (SCAN_DEMO) and file integrity watches a generated sample folder (FIM_DEMO).
+# Visitors use the "Try the live demo" button; the admin password is generated
+# by Render. Find it under the service's Environment tab.
+
+services:
+  - type: web
+    name: security-console
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: CONSOLE_ADMIN_USER
+        value: admin
+      - key: CONSOLE_ADMIN_PASSWORD
+        generateValue: true
+      - key: CONSOLE_SECRET_KEY
+        generateValue: true
+      - key: METRICS_TOKEN
+        generateValue: true
+      - key: CONSOLE_COOKIE_SECURE
+        value: "1"
+      - key: CONSOLE_TRUST_PROXY
+        value: "1"
+      - key: CONSOLE_DEMO_LOGIN
+        value: "1"
+      - key: SCAN_DEMO
+        value: "1"
+      - key: FIM_DEMO
+        value: "1"
+      - key: SCAN_INTERVAL_MINUTES
+        value: "5"
+      - key: FIM_INTERVAL
+        value: "5"
+      # Free instances have no persistent disk; history resets on redeploy.
+      - key: CONSOLE_DATA_DIR
+        value: /tmp/console-data
