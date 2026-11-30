@@ -10,6 +10,8 @@ One deployable, observable web console for two of my security tools:
 Both projects are pulled in as **git submodules** (`vendor/`), so the console reuses their code directly rather than copying it.
 
 ## ☁️ Public demo on Render
+**Live demo: [https://security-console-1uq7.onrender.com](https://security-console-1uq7.onrender.com)** (click *Try the live demo*; the free tier may take ~1 minute to wake up)
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Mjubane5/security-console)
 
 [`render.yaml`](render.yaml) deploys a public demo on Render's free tier:
