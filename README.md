@@ -52,8 +52,15 @@ docker compose up -d --build  # console on http://<host>:8000
 docker compose --profile monitoring up -d
 ```
 
+**Docker Desktop (Windows / macOS):** add the Desktop override. It publishes the UI on `http://localhost:8000` and turns on demo scanning:
+```bash
+docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.desktop.yml --profile monitoring up -d
+```
+
 * **What gets watched:** set `WATCH_DIR` in `.env` to the host folder to protect (e.g. `/etc/nginx`). It's mounted read-only.
-* **Real LAN scanning** needs host networking, which works out of the box on Linux (a home server, Raspberry Pi or EC2). On Docker Desktop, turn on host networking under *Settings → Resources → Network*. Otherwise, set `SCAN_DEMO=1` to use simulated devices.
+* **Real LAN scanning needs a Linux host** (a home server, Raspberry Pi or Linux laptop) because it relies on host networking. Docker Desktop runs containers inside a VM, and its "host networking" option forwards TCP/UDP only, not ARP. So on Windows/macOS, scanning runs in demo mode. File integrity monitoring works fully everywhere.
+* **Grafana login:** `admin` / `GRAFANA_ADMIN_PASSWORD`. If that's empty, it's `admin` / `admin` and Grafana makes you change it on first login.
 * **On a cloud VM**, ARP only sees the cloud subnet. File integrity monitoring is the main use there.
 * **Exposed to the internet?** Put it behind a TLS reverse proxy (Caddy, nginx, Cloudflare Tunnel) and set `CONSOLE_COOKIE_SECURE=1`.
 

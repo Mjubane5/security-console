@@ -1,0 +1,18 @@
+# Docker Desktop (Windows / macOS) override
+#
+#   docker compose -f docker-compose.yml -f docker-compose.desktop.yml up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.desktop.yml --profile monitoring up -d
+#
+# Docker Desktop runs containers inside a VM, so host networking can't reach
+# your physical LAN with ARP. This override publishes the UI on
+# http://localhost:8000 and turns on demo scanning. File integrity monitoring
+# works fully.
+
+services:
+  console:
+    network_mode: bridge
+    ports:
+      - "127.0.0.1:${CONSOLE_PORT:-8000}:8000"
+    environment:
+      CONSOLE_PORT: "8000"
+      SCAN_DEMO: "1"
