@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Network · Security Console{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto"><i class="bi bi-diagram-3"></i> Network <small class="text-body-secondary fs-6">Network Asset Scanner</small></h1>
+    <span id="demoBadge" class="badge text-bg-warning d-none">Demo mode: simulated devices</span>
+    <button class="btn btn-outline-secondary" data-ack="network"><i class="bi bi-check2-all"></i> Acknowledge</button>
+    <button class="btn btn-info" id="scanNow"><i class="bi bi-broadcast"></i> Scan now</button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3"><div class="card kpi h-100"><div class="card-body">
+        <div class="kpi-label">Online now</div><div class="kpi-value" id="devicesOnline">–</div>
+        <div class="kpi-sub"><span id="devicesKnown">–</span> devices ever seen</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi h-100"><div class="card-body">
+        <div class="kpi-label">Target</div><div class="kpi-value fs-5 pt-2 mono" id="scanTarget">–</div>
+        <div class="kpi-sub" id="schedule">–</div></div></div></div>
+    <div class="col-lg-6"><div class="card h-100"><div class="card-body py-2">
+        <div class="chart-box chart-sm"><canvas id="devicesChart"></canvas></div></div></div></div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Devices</div>
+    <div class="table-responsive"><table class="table table-sm table-hover mb-0 align-middle">
+        <thead><tr><th></th><th>IP address</th><th>MAC address</th><th>Vendor</th><th>Hostname</th><th>Open ports</th><th>First seen</th><th>Last seen</th></tr></thead>
+        <tbody id="devices"></tbody></table></div>
+</div>
+
+<div class="card">
+    <div class="card-header">Scan history</div>
+    <div class="table-responsive scroll-y"><table class="table table-sm mb-0 align-middle">
+        <thead><tr><th>#</th><th>Started</th><th>Trigger</th><th>Target</th><th>Status</th><th>Hosts</th><th>Detail</th></tr></thead>
+        <tbody id="scans"></tbody></table></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

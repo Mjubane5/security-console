@@ -1,0 +1,34 @@
+groups:
+  - name: security-console
+    rules:
+      - alert: ConsoleDown
+        expr: up{job="security-console"} == 0
+        for: 2m
+        labels: { severity: critical }
+        annotations:
+          summary: "Security Console is not responding"
+
+      - alert: FileIntegrityViolation
+        expr: console_unacknowledged_alerts{source="integrity"} > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $value }} unacknowledged file integrity alert(s)"
+
+      - alert: IntegrityMonitorStalled
+        expr: time() - fim_last_check_timestamp_seconds > 300
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "No file integrity check for over 5 minutes"
+
+      - alert: NewDeviceOnNetwork
+        expr: increase(console_events_total{source="network",kind="NEW_DEVICE"}[15m]) > 0
+        labels: { severity: warning }
+        annotations:
+          summary: "A new device joined the network"
+
+      - alert: NetworkScansFailing
+        expr: increase(network_scans_total{status="failed"}[30m]) > 0 and increase(network_scans_total{status="completed"}[30m]) == 0
+        labels: { severity: warning }
+        annotations:
+          summary: "Network scans are failing (check Npcap/permissions)"

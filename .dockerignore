@@ -1,0 +1,9 @@
+.git
+.venv
+venv
+data
+watched
+.env
+tests
+**/__pycache__
+.claude

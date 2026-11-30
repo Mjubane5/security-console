@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}File Integrity · Security Console{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto"><i class="bi bi-file-earmark-lock"></i> File Integrity <small class="text-body-secondary fs-6">SentinelHash</small></h1>
+    <button class="btn btn-outline-info" id="checkNow"><i class="bi bi-arrow-repeat"></i> Check now</button>
+    <button class="btn btn-outline-secondary" data-ack="integrity"><i class="bi bi-check2-all"></i> Acknowledge</button>
+    <button class="btn btn-outline-warning" id="rebaseline"><i class="bi bi-shield-check"></i> Accept current state</button>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card kpi h-100" id="kpiIntegrity"><div class="card-body">
+        <div class="kpi-label">Status</div><div class="kpi-value" id="integrityState">–</div>
+        <div class="kpi-sub">last check <span id="lastCheck">–</span></div></div></div></div>
+    <div class="col-md-4"><div class="card kpi h-100"><div class="card-body">
+        <div class="kpi-label">Files tracked</div><div class="kpi-value" id="filesTracked">–</div>
+        <div class="kpi-sub">checked every <span id="interval">–</span>s</div></div></div></div>
+    <div class="col-md-4"><div class="card kpi h-100"><div class="card-body">
+        <div class="kpi-label">Watched paths</div><ul class="list-unstyled small mb-0 mt-2 mono" id="targets"></ul></div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-xl-7"><div class="card h-100"><div class="card-header">Integrity events</div>
+        <div class="table-responsive scroll-y"><table class="table table-sm table-hover mb-0 align-middle">
+            <thead><tr><th>Time</th><th>Event</th><th>File</th><th>Old → new hash</th></tr></thead>
+            <tbody id="integrityEvents"></tbody></table></div></div></div>
+    <div class="col-xl-5"><div class="card h-100"><div class="card-header">Baseline (trusted fingerprints)</div>
+        <div class="table-responsive scroll-y"><table class="table table-sm mb-0">
+            <thead><tr><th>File</th><th>SHA-256</th></tr></thead>
+            <tbody id="baselineFiles"></tbody></table></div></div></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='app.js') }}"></script>{% endblock %}

@@ -1,0 +1,6 @@
+[submodule "vendor/SentinelHash"]
+	path = vendor/SentinelHash
+	url = https://github.com/Mjubane5/SentinelHash.git
+[submodule "vendor/Network_Scanner"]
+	path = vendor/Network_Scanner
+	url = https://github.com/Mjubane5/Network_Scanner.git

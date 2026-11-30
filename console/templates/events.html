@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Event Log · Security Console{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0 me-auto"><i class="bi bi-list-ul"></i> Event Log</h1>
+    <select id="sourceFilter" class="form-select form-select-sm w-auto">
+        <option value="">All sources</option><option value="integrity">File integrity</option>
+        <option value="network">Network</option><option value="system">System</option>
+    </select>
+    <div class="form-check form-switch mb-0">
+        <input class="form-check-input" type="checkbox" id="unackedOnly"><label class="form-check-label small" for="unackedOnly">Open only</label>
+    </div>
+    <button class="btn btn-sm btn-outline-secondary" data-ack="">Acknowledge all</button>
+</div>
+<div class="card">
+    <div class="table-responsive"><table class="table table-sm table-hover mb-0 align-middle">
+        <thead><tr><th>Time</th><th>Source</th><th>Event</th><th>Subject</th><th>Details</th><th>State</th></tr></thead>
+        <tbody id="eventLog"></tbody></table></div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='app.js') }}"></script>{% endblock %}

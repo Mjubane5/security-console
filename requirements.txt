@@ -1,0 +1,5 @@
+flask>=3.0
+prometheus-client>=0.20
+scapy>=2.5
+gunicorn>=22; sys_platform != "win32"
+waitress>=3.0; sys_platform == "win32"

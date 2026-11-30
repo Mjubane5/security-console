@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex align-items-center mb-3">
+    <h1 class="h3 mb-0 me-auto">Overview</h1>
+    <span id="demoBadge" class="badge text-bg-warning d-none me-2">Network demo mode</span>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3"><a href="/integrity" class="text-decoration-none"><div class="card kpi h-100" id="kpiIntegrity">
+        <div class="card-body"><div class="kpi-label"><i class="bi bi-file-earmark-lock"></i> File integrity</div>
+            <div class="kpi-value" id="integrityState">–</div>
+            <div class="kpi-sub"><span id="filesTracked">–</span> files tracked</div></div></div></a></div>
+    <div class="col-6 col-xl-3"><a href="/network" class="text-decoration-none"><div class="card kpi h-100">
+        <div class="card-body"><div class="kpi-label"><i class="bi bi-router"></i> Devices online</div>
+            <div class="kpi-value" id="devicesOnline">–</div>
+            <div class="kpi-sub"><span id="devicesKnown">–</span> known &middot; <span id="scanTarget">–</span></div></div></div></a></div>
+    <div class="col-6 col-xl-3"><a href="/events" class="text-decoration-none"><div class="card kpi h-100" id="kpiAlerts">
+        <div class="card-body"><div class="kpi-label"><i class="bi bi-bell"></i> Open alerts</div>
+            <div class="kpi-value" id="openAlerts">–</div>
+            <div class="kpi-sub" id="alertBreakdown">–</div></div></div></a></div>
+    <div class="col-6 col-xl-3"><a href="/network" class="text-decoration-none"><div class="card kpi h-100">
+        <div class="card-body"><div class="kpi-label"><i class="bi bi-broadcast"></i> Last network scan</div>
+            <div class="kpi-value fs-5 pt-2" id="lastScan">–</div>
+            <div class="kpi-sub" id="lastScanSub">–</div></div></div></a></div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-7"><div class="card h-100"><div class="card-header">Security events, last 24 hours</div>
+        <div class="card-body"><div class="chart-box"><canvas id="eventsChart"></canvas></div></div></div></div>
+    <div class="col-lg-5"><div class="card h-100"><div class="card-header">Devices found per scan</div>
+        <div class="card-body"><div class="chart-box"><canvas id="devicesChart"></canvas></div></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex align-items-center">
+        <span class="me-auto">Recent events</span>
+        <button class="btn btn-sm btn-outline-secondary" data-ack="">Acknowledge all</button>
+    </div>
+    <div class="table-responsive"><table class="table table-sm table-hover mb-0 align-middle">
+        <thead><tr><th>Time</th><th>Source</th><th>Event</th><th>Subject</th></tr></thead>
+        <tbody id="recentEvents"></tbody></table></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

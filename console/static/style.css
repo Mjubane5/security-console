@@ -1,0 +1,24 @@
+body { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+.mono, .hash { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+.hash { font-size: .8em; color: var(--bs-secondary-color); }
+.kpi .kpi-label { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: var(--bs-secondary-color); }
+.kpi .kpi-value { font-size: 2rem; font-weight: 600; line-height: 1.2; color: var(--bs-emphasis-color); }
+.kpi .kpi-sub { font-size: .85rem; color: var(--bs-secondary-color); }
+.kpi { border-left: 4px solid var(--bs-border-color); transition: border-color .3s; }
+.kpi.state-ok { border-left-color: var(--bs-success); }
+.kpi.state-alert { border-left-color: var(--bs-danger); }
+.kpi.state-warn { border-left-color: var(--bs-warning); }
+a .kpi:hover { background: var(--bs-tertiary-bg); }
+.chart-box { position: relative; height: 260px; }
+.chart-box.chart-sm { height: 130px; }
+.scroll-y { max-height: 420px; overflow-y: auto; }
+td.path { word-break: break-all; }
+tr.unacked td:first-child { box-shadow: inset 3px 0 0 var(--bs-danger); }
+.dot { display: inline-block; width: .6rem; height: .6rem; border-radius: 50%; }
+.dot.on { background: var(--bs-success); box-shadow: 0 0 6px var(--bs-success); }
+.dot.off { background: var(--bs-secondary-bg); border: 1px solid var(--bs-border-color); }
+#liveBadge.live i { color: #3fdc7a; animation: pulse 2s infinite; }
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes flash { from { background: rgba(255, 193, 7, .25); } to { background: transparent; } }
+tr.flash td { animation: flash 2s ease-out; }

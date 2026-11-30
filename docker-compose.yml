@@ -1,0 +1,61 @@
+# Security Console
+#
+#   cp .env.example .env        # then set a password and secret key
+#   docker compose up -d --build
+#   docker compose --profile monitoring up -d   # + Prometheus & Grafana
+#
+# The console uses host networking so the ARP scanner sees your real LAN
+# (Linux hosts; on Docker Desktop enable "host networking" in Settings ->
+# Resources -> Network, or set SCAN_DEMO=1).
+
+services:
+  console:
+    build: .
+    image: security-console:latest
+    container_name: security-console
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      CONSOLE_DATA_DIR: /data
+      FIM_TARGETS: /watched
+    network_mode: host
+    cap_drop: [ALL]
+    cap_add: [NET_RAW]          # raw sockets for ARP, nothing else
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - console-data:/data
+      # The folder whose files SentinelHash protects (read-only inside the container).
+      - ${WATCH_DIR:-./watched}:/watched:ro
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "5" }
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    profiles: [monitoring]
+    restart: unless-stopped
+    ports: ["9090:9090"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes:
+      - ./deploy/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./deploy/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus-data:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    profiles: [monitoring]
+    restart: unless-stopped
+    ports: ["3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./deploy/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./deploy/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on: [prometheus]
+
+volumes:
+  console-data:
+  prometheus-data:
+  grafana-data:
